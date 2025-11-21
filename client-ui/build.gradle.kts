@@ -9,7 +9,7 @@ dependencies {
 	implementation(project(":tokenization-lib"))
 	implementation(project(":worker"))
 	implementation("org.springframework.boot:spring-boot-starter-web")
-	implementation("io.temporal:temporal-sdk:1.25.2")
+	implementation("io.temporal:temporal-sdk:1.32.0")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
