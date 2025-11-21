@@ -7,7 +7,7 @@ import java.time.Instant;
 
 /**
  * Test implementation of OTA update activities with minimal delays.
- * Uses short delays (100ms) instead of production delays (2 minutes) for faster test execution.
+ * Uses short delays (100ms) instead of production delays (15 seconds) for faster test execution.
  */
 public class TestOtaUpdateActivitiesImpl implements OtaUpdateActivities {
 

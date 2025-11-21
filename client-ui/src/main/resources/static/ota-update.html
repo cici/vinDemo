@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTA Software Update</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4a90d9;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.2);
+        }
+        input[type="text"].invalid {
+            border-color: #e74c3c;
+        }
+        input[type="text"].valid {
+            border-color: #27ae60;
+        }
+        .hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+        .char-count {
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+            margin-top: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 217, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.success {
+            display: block;
+            background: #e8f5e9;
+            border: 1px solid #27ae60;
+        }
+        .result.error {
+            display: block;
+            background: #ffebee;
+            border: 1px solid #e74c3c;
+        }
+        .result h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .result.success h3 {
+            color: #27ae60;
+        }
+        .result.error h3 {
+            color: #e74c3c;
+        }
+        .result p {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .result a {
+            color: #4a90d9;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .result a:hover {
+            text-decoration: underline;
+        }
+        .workflow-id {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            word-break: break-all;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #4a90d9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OTA Software Update</h1>
+        <p class="subtitle">Enter a Vehicle Identification Number (VIN) to trigger an over-the-air software update</p>
+
+        <form id="otaForm">
+            <div class="form-group">
+                <label for="vin">Vehicle Identification Number (VIN)</label>
+                <input
+                    type="text"
+                    id="vin"
+                    name="vin"
+                    placeholder="e.g., 1HGBH41JXMN109186"
+                    maxlength="17"
+                    pattern="[A-HJ-NPR-Z0-9]{17}"
+                    required
+                    autocomplete="off"
+                >
+                <p class="hint">17 characters: A-Z (excluding I, O, Q) and 0-9</p>
+                <p class="char-count"><span id="charCount">0</span>/17 characters</p>
+            </div>
+
+            <button type="submit" id="submitBtn">Trigger Software Update</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Starting OTA update workflow...</p>
+        </div>
+
+        <div class="result" id="result">
+            <h3 id="resultTitle"></h3>
+            <p id="resultMessage"></p>
+            <div id="workflowDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('otaForm');
+        const vinInput = document.getElementById('vin');
+        const charCount = document.getElementById('charCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const workflowDetails = document.getElementById('workflowDetails');
+
+        // VIN validation regex (17 chars, no I, O, Q)
+        const vinPattern = /^[A-HJ-NPR-Z0-9]{17}$/;
+
+        // Update character count and validation state
+        vinInput.addEventListener('input', function() {
+            const value = this.value.toUpperCase();
+            this.value = value;
+            charCount.textContent = value.length;
+
+            // Remove invalid characters as user types
+            this.value = value.replace(/[^A-HJ-NPR-Z0-9]/gi, '');
+            charCount.textContent = this.value.length;
+
+            // Update validation styling
+            if (this.value.length === 0) {
+                this.classList.remove('valid', 'invalid');
+            } else if (vinPattern.test(this.value)) {
+                this.classList.add('valid');
+                this.classList.remove('invalid');
+            } else {
+                this.classList.add('invalid');
+                this.classList.remove('valid');
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const vin = vinInput.value.trim().toUpperCase();
+
+            // Validate VIN
+            if (!vinPattern.test(vin)) {
+                showError('Invalid VIN format. Please enter a valid 17-character VIN.');
+                return;
+            }
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.classList.add('show');
+            result.classList.remove('success', 'error');
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch('/ota/trigger?vin=' + encodeURIComponent(vin), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.workflowId) {
+                    showSuccess(data);
+                } else {
+                    showError(data.message || 'Failed to start OTA update workflow');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error. Please check if the server is running.');
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        });
+
+        function showSuccess(data) {
+            result.classList.remove('error');
+            result.classList.add('success');
+            resultTitle.textContent = 'Workflow Started Successfully';
+            resultMessage.textContent = data.message;
+            workflowDetails.innerHTML = `
+                <p><strong>Workflow ID:</strong></p>
+                <p class="workflow-id">${data.workflowId}</p>
+                <p style="margin-top: 12px;">
+                    <a href="${data.temporalUiLink}" target="_blank">View in Temporal UI &rarr;</a>
+                </p>
+            `;
+        }
+
+        function showError(message) {
+            result.classList.remove('success');
+            result.classList.add('error');
+            resultTitle.textContent = 'Error';
+            resultMessage.textContent = message;
+            workflowDetails.innerHTML = '';
+        }
+    </script>
+</body>
+</html>

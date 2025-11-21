@@ -46,7 +46,7 @@ public class TemporalConfig {
     }
 
     @Bean
-    public Worker worker(WorkerFactory workerFactory, @Value("${temporal.task-queue:default-task-queue}") String taskQueue) {
+    public Worker worker(WorkerFactory workerFactory, @Value("${temporal.task-queue:ota-update-queue}") String taskQueue) {
         return workerFactory.newWorker(taskQueue);
     }
 }

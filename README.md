@@ -19,6 +19,14 @@ docker run -p 7233:7233 temporalio/auto-setup:latest
 temporal server start-dev
 ```
 
+### Create Search Attributes
+
+After starting the Temporal server, create the required search attributes:
+
+```bash
+temporal operator search-attribute create --namespace default --name VinToken --type Keyword
+```
+
 ## Configuration
 
 Temporal settings can be configured in `src/main/resources/application.properties`:
@@ -26,7 +34,7 @@ Temporal settings can be configured in `src/main/resources/application.propertie
 ```properties
 temporal.service-url=localhost:7233
 temporal.namespace=default
-temporal.task-queue=default-task-queue
+temporal.task-queue=ota-update-queue
 ```
 
 ## Project Structure
@@ -118,13 +126,7 @@ temporal server start-dev
 
 ## Testing the Workflow
 
-Once the application is running, trigger a workflow via REST API:
-
-```bash
-curl -X POST "http://localhost:8080/workflow/greet?name=World"
-```
-
-Expected response: `Hello World!`
+The application is configured to run OTA update workflows on the `ota-update-queue`.
 
 ## Viewing Workflows
 
@@ -178,7 +180,7 @@ worker.registerWorkflowImplementationTypes(MyWorkflowImpl.class);
 MyWorkflow workflow = workflowClient.newWorkflowStub(
     MyWorkflow.class,
     WorkflowOptions.newBuilder()
-        .setTaskQueue(taskQueue)
+        .setTaskQueue("ota-update-queue")
         .setWorkflowId("my-workflow-id")
         .build()
 );
