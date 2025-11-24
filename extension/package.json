@@ -1,0 +1,19 @@
+{
+  "name": "temporal-vin-search-helper",
+  "version": "1.0.0",
+  "description": "Browser extension to tokenize VIN searches in Temporal UI for privacy compliance",
+  "scripts": {
+    "build": "node build.js",
+    "zip": "zip -r temporal-vin-search-helper.zip manifest.json content.js popup.html popup.js styles.css icon*.png -x '*.DS_Store'",
+    "package": "npm run build && npm run zip"
+  },
+  "keywords": [
+    "temporal",
+    "vin",
+    "tokenization",
+    "privacy",
+    "browser-extension"
+  ],
+  "author": "",
+  "license": "Apache-2.0"
+}

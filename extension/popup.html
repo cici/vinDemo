@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temporal VIN Search Helper</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Temporal VIN Search Helper</h1>
+    <p class="subtitle">Configuration</p>
+    
+    <form id="configForm">
+      <div class="form-group">
+        <label for="backendUrl">Backend URL:</label>
+        <input 
+          type="url" 
+          id="backendUrl" 
+          name="backendUrl" 
+          placeholder="http://localhost:8082"
+          required
+        >
+        <small>URL of the tokenization backend service</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="jwtToken">JWT Token (POC):</label>
+        <textarea 
+          id="jwtToken" 
+          name="jwtToken" 
+          rows="3"
+          placeholder="poc-token-123"
+          required
+        ></textarea>
+        <small>Authentication token for backend API</small>
+      </div>
+      
+      <div class="button-group">
+        <button type="submit" class="btn-primary">Save Configuration</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Reset to Defaults</button>
+      </div>
+    </form>
+    
+    <div id="status" class="status hidden"></div>
+    
+    <div class="info">
+      <h3>How it works:</h3>
+      <ol>
+        <li>Navigate to Temporal UI (http://localhost:8233)</li>
+        <li>Enter a VIN in the search field (17 characters)</li>
+        <li>Extension automatically tokenizes the VIN</li>
+        <li>Search is performed with the token instead</li>
+      </ol>
+      
+      <p class="warning">
+        <strong>⚠️ POC Only:</strong> This extension uses a simple token for authentication. 
+        In production, implement proper OAuth or API key authentication.
+      </p>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

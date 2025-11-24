@@ -124,6 +124,82 @@ temporal server start-dev
 ./gradlew :client-ui:bootRun
 ```
 
+## Using the REST API
+
+The backend service (port 8082) provides a REST API for VIN tokenization, designed for browser extension integration.
+
+### Available Endpoints
+
+#### Health Check
+```bash
+GET http://localhost:8082/api/tokenize/health
+```
+
+Response:
+```json
+{
+  "status": "UP",
+  "service": "tokenization-api"
+}
+```
+
+#### Tokenize Single VIN
+```bash
+POST http://localhost:8082/api/tokenize
+Content-Type: application/json
+
+{
+  "vin": "1HGBH41JXMN109186"
+}
+```
+
+Response:
+```json
+{
+  "token": "a1b2c3d4e5f6..."
+}
+```
+
+#### Tokenize Multiple VINs (Batch)
+```bash
+POST http://localhost:8082/api/tokenize/batch
+Content-Type: application/json
+
+{
+  "vins": ["1HGBH41JXMN109186", "2HGBH41JXMN109187"]
+}
+```
+
+Response:
+```json
+{
+  "tokens": {
+    "1HGBH41JXMN109186": "a1b2c3d4e5f6...",
+    "2HGBH41JXMN109187": "b2c3d4e5f6a1..."
+  }
+}
+```
+
+### CORS Configuration
+
+The API is configured to accept requests from browser extensions:
+- Chrome extensions: `chrome-extension://*`
+- Firefox extensions: `moz-extension://*`
+
+### Example: Using curl
+
+```bash
+# Tokenize a single VIN
+curl -X POST http://localhost:8082/api/tokenize \
+  -H "Content-Type: application/json" \
+  -d '{"vin":"1HGBH41JXMN109186"}'
+
+# Tokenize multiple VINs
+curl -X POST http://localhost:8082/api/tokenize/batch \
+  -H "Content-Type: application/json" \
+  -d '{"vins":["1HGBH41JXMN109186","2HGBH41JXMN109187"]}'
+```
+
 ## Testing the Workflow
 
 The application is configured to run OTA update workflows on the `ota-update-queue`.
@@ -133,6 +209,63 @@ The application is configured to run OTA update workflows on the `ota-update-que
 You can monitor workflows using:
 - **Temporal Web UI**: http://localhost:8233 (if using Temporal CLI)
 - **Temporal CLI**: `temporal workflow list`
+
+## Browser Extension for VIN Search
+
+A browser extension is provided to automatically tokenize VIN searches in the Temporal UI, maintaining privacy compliance.
+
+### Features
+
+- Automatically detects and tokenizes VIN patterns in Temporal UI search fields
+- Configurable backend URL and authentication
+- Works with Chrome and Firefox (Manifest V3)
+- Ensures no plaintext VINs are sent to Temporal
+
+### Installation
+
+#### Chrome
+
+1. Open Chrome and navigate to `chrome://extensions/`
+2. Enable "Developer mode" (toggle in the top right)
+3. Click "Load unpacked"
+4. Select the `extension/` directory from this project
+5. The extension icon should appear in your browser toolbar
+
+#### Firefox
+
+1. Open Firefox and navigate to `about:debugging`
+2. Click "This Firefox" in the left sidebar
+3. Click "Load Temporary Add-on"
+4. Navigate to the `extension/` directory and select `manifest.json`
+5. The extension will be loaded temporarily (until Firefox is restarted)
+
+### Configuration
+
+1. Click the extension icon in your browser toolbar
+2. Configure the settings:
+   - **Backend URL**: `http://localhost:8082` (default)
+   - **JWT Token**: `poc-token-123` (default POC token)
+3. Click "Save Configuration"
+
+### Usage
+
+1. Ensure the backend service is running: `./gradlew :backend-service:bootRun`
+2. Navigate to Temporal UI at http://localhost:8233
+3. Enter a VIN in the search field (e.g., `1HGBH41JXMN109186`)
+4. The extension automatically tokenizes the VIN and searches with the token
+5. Search results show workflows with the tokenized VIN (no plaintext)
+
+### POC Authentication Token
+
+The extension uses a simple static JWT token for POC purposes: `poc-token-123`
+
+**⚠️ Security Warning**: This is a proof-of-concept implementation only. For production:
+- Implement proper OAuth 2.0 authentication
+- Use secure token storage and rotation
+- Add token expiration and refresh mechanisms
+- Implement proper API key management
+
+See `extension/README.md` for detailed documentation.
 
 ## Building
 
