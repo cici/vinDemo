@@ -9,12 +9,7 @@ A multi-module Spring Boot application integrated with Temporal workflow orchest
 
 ## Starting Temporal Server
 
-### Option 1: Using Docker
-```bash
-docker run -p 7233:7233 temporalio/auto-setup:latest
-```
-
-### Option 2: Using Temporal CLI
+### Using Temporal CLI
 ```bash
 temporal server start-dev
 ```
@@ -102,10 +97,7 @@ The application consists of three separate services that should be run in differ
 
 ### 1. Start Temporal Server
 ```bash
-# Option 1: Docker
-docker run -p 7233:7233 -p 8233:8233 temporalio/auto-setup:latest
-
-# Option 2: Temporal CLI
+# Temporal CLI
 temporal server start-dev
 ```
 
@@ -281,41 +273,3 @@ Tests use Temporal's `TestWorkflowEnvironment` to avoid requiring a running Temp
 ./gradlew test
 ```
 
-## Creating Your Own Workflows
-
-1. **Define a workflow interface**:
-```java
-@WorkflowInterface
-public interface MyWorkflow {
-    @WorkflowMethod
-    String execute(String input);
-}
-```
-
-2. **Implement the workflow**:
-```java
-public class MyWorkflowImpl implements MyWorkflow {
-    @Override
-    public String execute(String input) {
-        // workflow logic
-        return result;
-    }
-}
-```
-
-3. **Register in `TemporalWorkerStarter`**:
-```java
-worker.registerWorkflowImplementationTypes(MyWorkflowImpl.class);
-```
-
-4. **Trigger via client**:
-```java
-MyWorkflow workflow = workflowClient.newWorkflowStub(
-    MyWorkflow.class,
-    WorkflowOptions.newBuilder()
-        .setTaskQueue("ota-update-queue")
-        .setWorkflowId("my-workflow-id")
-        .build()
-);
-String result = workflow.execute("input");
-```

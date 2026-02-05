@@ -23,7 +23,7 @@ public class OtaUpdateActivitiesImpl implements OtaUpdateActivities {
 
         try {
             // Simulate HTTPS call with 2-minute delay
-            long sleepDuration = Duration.ofMinutes(2).toMillis();
+            long sleepDuration = Duration.ofMinutes(1).toMillis();
             logger.info("Simulating HTTPS call (sleeping for {} ms)", sleepDuration);
             Thread.sleep(sleepDuration);
 

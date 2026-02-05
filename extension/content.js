@@ -89,6 +89,11 @@ async function checkAndReplaceVINInURL() {
   
   if (!queryParam) return;
   
+  // Check if query already contains VinToken with a hash (already tokenized)
+  if (queryParam.includes('VinToken="') && queryParam.match(/VinToken="[a-f0-9]{64}"/)) {
+    return; // Already tokenized, don't process
+  }
+  
   // Check if query contains a VIN pattern (not already tokenized)
   // Look for patterns like: VinToken="VIN" or just VIN
   const vinMatch = queryParam.match(/(?:VinToken=["']?)?([A-HJ-NPR-Z0-9]{17})["']?/i);
